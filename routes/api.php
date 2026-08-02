@@ -18,30 +18,20 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-/*
-Route::get('/products', [ProductController::class, 'index']);
-Route::get('/products/{id}', [ProductController::class, 'show']);
-Route::get('/products/search', [ProductController::class, 'search']);
-Route::post('/products/filter', [ProductController::class, 'filter']);
+Route::prefix('v1')->group(function () {
+    Route::post('/login', [\App\Http\Controllers\Api\AuthController::class, 'login']);
 
-Route::get('/cart', [CartController::class, 'index']);
-Route::post('/cart/add', [CartController::class, 'add']);
-Route::post('/cart/remove', [CartController::class, 'remove']);
-Route::post('/cart/clear', [CartController::class, 'clear']);
-Route::post('/cart/sync', [CartController::class, 'sync']);
-
-Route::post('/profile/update', [ProfileController::class, 'updateProfile']);
-Route::post('/profile/change-password', [ProfileController::class, 'changePassword']);
-Route::post('/wishlist/add', [ProfileController::class, 'addToWishlist']);
-Route::post('/wishlist/remove', [ProfileController::class, 'removeFromWishlist']);
-Route::get('/wishlist', [ProfileController::class, 'getWishlist']);
-Route::get('/addresses', [ProfileController::class, 'getAddresses']);
-
-Route::post('/payments/create', [PaymentController::class, 'create']);
-Route::post('/payments/update-status', [PaymentController::class, 'updateStatus']);
-Route::post('/payments/webhook', [PaymentController::class, 'webhook']);
-*/
-
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
+    Route::middleware(['api.key', 'throttle:10,1', 'auth:sanctum'])->group(function () {
+        // API Products (Satu Entitas)
+        Route::get('/products', [ProductController::class, 'index']);
+        Route::get('/products/{id}', [ProductController::class, 'show']);
+        Route::get('/products/search', [ProductController::class, 'search']);
+        Route::post('/products/filter', [ProductController::class, 'filter']);
+        
+        // Rute default sanctum
+        Route::get('/user', function (Request $request) {
+            return $request->user();
+        });
+    });
 });
+
